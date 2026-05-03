@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Casino VIP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="casino-root">
+  <div id="celebOverlay"></div>
+  <div id="bigWinBanner"><h2 id="winMsg">🏆 ¡GANASTE!</h2><p id="winSub">+$50.00</p></div>
+  <div id="rewardPopup"><h2 id="rpTitle">¡NIVEL SUBIDO!</h2><p id="rpTier"></p><div class="r-reward" id="rpReward"></div></div>
+
+  <button id="musicToggle" onclick="toggleMusic()">🎵 MÚSICA</button>
+
+  <!-- AUTH -->
+  <div id="authView">
+    <div class="auth-box">
+      <div class="auth-logo"><h1>ROYAL <span>Casino</span></h1><p>Acceso Exclusivo</p></div>
+      <div id="loginForm">
+        <input type="text" id="authLogUser" class="auth-input" placeholder="Usuario">
+        <input type="password" id="authLogPass" class="auth-input" placeholder="Contraseña">
+        <button class="auth-btn" onclick="doLogin()">ENTRAR</button>
+        <span class="auth-toggle" onclick="toggleAuth('reg')">¿No tienes cuenta? Regístrate</span>
+      </div>
+      <div id="regForm" style="display:none;">
+        <div id="avatarSelect" style="display:flex; justify-content:center; gap:10px; margin-bottom:15px; font-size:24px;">
+          <div class="avatar-opt selected" onclick="selAvatar(this, '🦁')" style="cursor:pointer; opacity:1; filter:grayscale(0); font-size: 32px; transition:0.2s;">🦁</div>
+          <div class="avatar-opt" onclick="selAvatar(this, '🐉')" style="cursor:pointer; opacity:0.5; filter:grayscale(1); font-size: 32px; transition:0.2s;">🐉</div>
+          <div class="avatar-opt" onclick="selAvatar(this, '🦅')" style="cursor:pointer; opacity:0.5; filter:grayscale(1); font-size: 32px; transition:0.2s;">🦅</div>
+          <div class="avatar-opt" onclick="selAvatar(this, '🐺')" style="cursor:pointer; opacity:0.5; filter:grayscale(1); font-size: 32px; transition:0.2s;">🐺</div>
+          <div class="avatar-opt" onclick="selAvatar(this, '👑')" style="cursor:pointer; opacity:0.5; filter:grayscale(1); font-size: 32px; transition:0.2s;">👑</div>
+        </div>
+        <input type="hidden" id="authRegAvatar" value="🦁">
+        <input type="text" id="authRegUser" class="auth-input" placeholder="Crear Usuario">
+        <input type="password" id="authRegPass" class="auth-input" placeholder="Crear Contraseña">
+        <button class="auth-btn" onclick="doRegister()">CREAR CUENTA</button>
+        <span class="auth-toggle" onclick="toggleAuth('log')">Ya tengo cuenta. Iniciar sesión</span>
+      </div>
+    </div>
+    <div class="auth-footer" onclick="openDYB()">Acceso a DYB</div>
+  </div>
+
+  <!-- DYB ADMIN -->
+  <div id="dybModal">
+    <div class="dyb-box" id="dybLogin">
+      <h3>Acceso a DYB</h3>
+      <input type="password" id="dybPass" class="dyb-input" placeholder="Contraseña Admin">
+      <button class="dyb-btn" onclick="checkDYB()">ENTRAR</button>
+      <button class="dyb-btn dyb-close" onclick="closeDYB()">CANCELAR</button>
+    </div>
+    <div class="dyb-box dyb-panel admin-panel-wide" id="dybAdminPanel">
+      <h3>Panel Maestro DYB</h3>
+      <div id="dybCurrentEditor" style="background:rgba(0,0,0,0.4); padding:16px; border-radius:12px; border:1px solid rgba(201,168,76,0.3); margin-bottom:16px;">
+        <p style="color:rgba(255,255,255,0.6); font-size:13px; margin-bottom:12px; text-align:left;">Editando: <strong id="dybCurrentTarget" style="color:var(--gold2);"></strong></p>
+        <div class="editor-grid">
+          <div><div class="dyb-label">Usuario:</div><input type="text" id="dybEditTarget" class="dyb-input" style="background:rgba(201,168,76,0.1); border-color:var(--gold); font-weight:bold;" readonly></div>
+          <div><div class="dyb-label">Nuevo Saldo:</div><input type="number" id="dybNewBalance" class="dyb-input" placeholder="Ej. 1000"></div>
+          <div><div class="dyb-label">Renombrar:</div><input type="text" id="dybNewUser" class="dyb-input" placeholder="(Opcional)"></div>
+          <div><div class="dyb-label">Cambiar Pass:</div><input type="text" id="dybNewPass" class="dyb-input" placeholder="(Opcional)"></div>
+          <div><div class="dyb-label">XP:</div><input type="number" id="dybNewXP" class="dyb-input" placeholder="XP actual"></div>
+          <div><div class="dyb-label">Nivel VIP:</div><input type="number" id="dybNewVip" class="dyb-input" placeholder="0-5" min="0" max="5"></div>
+        </div>
+        <button class="dyb-btn" onclick="applyDYBChanges()">APLICAR Y DESBLOQUEAR</button>
+      </div>
+      <div class="dyb-label" style="margin-bottom:8px; color:var(--gold2);">BASE DE DATOS:</div>
+      <div class="dyb-user-list" id="dybUserListContainer"></div>
+      <button class="dyb-btn dyb-close" onclick="closeDYB()" style="margin-top:16px;">CERRAR</button>
+    </div>
+  </div>
+
+  <!-- LOAN -->
+  <div id="loanModal">
+    <div class="dyb-box" style="border-color:#500000;">
+      <h3 style="color:#ff4d4d; font-size:24px;">El Jefe te habla...</h3>
+      <p style="color:rgba(255,255,255,0.7); font-size:14px; margin-bottom:20px;">Estás en ceros. Te presto <strong>$5</strong> para recuperarte. Si los pierdes... te cerramos la cuenta.</p>
+      <button class="dyb-btn" style="background:#ff4d4d; color:white; margin-bottom: 10px;" onclick="acceptLoan()">ACEPTAR $5</button>
+      <button class="dyb-btn dyb-close" onclick="doLogout()">HUIR Y SALIR</button>
+    </div>
+  </div>
+
+  <!-- BLOCK -->
+  <div id="blockModal">
+    <h1 style="color:#ff3333; font-family:'Playfair Display'; font-size:56px; letter-spacing:5px; margin-bottom:10px; text-shadow: 0 0 20px rgba(255,0,0,0.5);">BANCARROTA</h1>
+    <p style="color:rgba(255,255,255,0.8); font-size:18px; margin-bottom:40px;">Has perdido el préstamo. La casa se queda con todo.</p>
+    <button class="dyb-btn" style="background:#ff3333; color:white; max-width: 300px; padding: 18px; margin-bottom: 40px; font-size: 20px; box-shadow: 0 5px 20px rgba(255,0,0,0.6);" onclick="doLogout()">ACEPTAR Y SALIR</button>
+    <div style="background:rgba(0,0,0,0.8); padding:16px; border-radius:12px; border:1px dashed rgba(255,0,0,0.5); width:100%; max-width:300px; opacity: 0.5;">
+      <div style="font-size: 10px; color:rgba(255,255,255,0.4); margin-bottom:8px; text-transform:uppercase;">Solo Administrador</div>
+      <input type="password" id="unlockPass" class="dyb-input" placeholder="Clave admin">
+      <button class="dyb-btn" style="background:transparent; color:white; border:1px solid rgba(255,255,255,0.3); font-size: 11px;" onclick="tryUnlock()">DESBLOQUEAR CUENTA</button>
+    </div>
+  </div>
+
+  <!-- VIP PANEL -->
+  <div id="vipPanel">
+    <div class="vip-panel-inner">
+      <div class="vip-panel-title">PROGRAMA VIP</div>
+      <div class="vip-panel-sub">Gana XP jugando. Sube de nivel y desbloquea recompensas exclusivas.</div>
+      <div class="xp-wrap" id="vipXpWrap">
+        <div class="xp-label"><span id="vpXpCurr">0 XP</span><span id="vpXpNext">Sig. nivel: 100 XP</span></div>
+        <div class="xp-bar-bg"><div class="xp-bar-fill" id="vpXpBar" style="width:0%"></div></div>
+        <div class="xp-rewards" id="vpCurrentReward"></div>
+      </div>
+      <div id="vipTiersList"></div>
+      <button class="dyb-btn dyb-close" onclick="closeVipPanel()" style="margin-top:16px;">CERRAR</button>
+    </div>
+  </div>
+
+  <!-- LOBBY -->
+  <div id="lobby">
+    <div class="user-profile-bar">
+      <div class="user-info">
+        <div class="u-name">👤 <span id="lobbyUserName">Jugador</span> <span id="lobbyVipBadge" class="vip-badge vip-0">BRONCE</span></div>
+        <div class="u-stats">Ganado: <span class="w" id="lobbyWon">$0</span> | Perdido: <span class="l" id="lobbyLost">$0</span></div>
+        <div class="u-xp-mini" id="lobbyXpMini">⭐ 0 XP</div>
+      </div>
+      <div class="btn-row">
+        <button class="vip-prog-btn" onclick="openVipPanel()">🏅 VIP</button>
+        <button class="admin-btn" onclick="openDYB()">⚙️</button>
+        <button class="logout-btn" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+    <div class="lobby-logo"><h1>ROYAL <span>Casino</span></h1></div>
+    
+    <div style="width:100%; max-width:1000px; display:flex; gap:20px; flex-wrap:wrap; justify-content:center; margin-bottom:20px;">
+      <!-- Missions Panel -->
+      <div style="flex:1; min-width:300px; background:rgba(20,20,20,0.5); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:16px;">
+        <h3 style="color:var(--gold2); font-family:'Playfair Display'; margin-bottom:10px; font-size:16px;">🎯 Misiones Diarias</h3>
+        <div id="missionsList" style="font-size:13px; color:rgba(255,255,255,0.7); display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      
+      <!-- Leaderboard Preview -->
+      <div style="flex:1; min-width:300px; background:rgba(20,20,20,0.5); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:16px;">
+        <h3 style="color:var(--gold2); font-family:'Playfair Display'; margin-bottom:10px; font-size:16px; display:flex; justify-content:space-between;">🏆 Top Jugadores <button onclick="openLeaderboard()" style="background:transparent; border:none; color:var(--gold); font-size:12px; cursor:pointer;">Ver Todo</button></h3>
+        <div id="leaderboardPreview" style="font-size:13px; color:rgba(255,255,255,0.7); display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div class="lobby-xp-bar">
+      <div class="lobby-xp-bg"><div class="lobby-xp-fill" id="lobbyXpFill" style="width:0%"></div></div>
+      <div class="lobby-xp-label"><span id="lxpLeft">0 XP</span><span id="lxpRight">Siguiente: 100 XP</span></div>
+    </div>
+    <button class="vault-btn" id="vaultBtn" onclick="openVault()">🎁 BÓVEDA DIARIA</button>
+    <div class="game-cards">
+      <div class="game-card" onclick="openGame('slots')"><span class="gc-icon">🎰</span><div class="gc-title">Slots VIP</div><div class="gc-bonus">+1 XP por giro</div><div class="gc-btn">Jugar</div></div>
+      <div class="game-card" onclick="openGame('bj')"><span class="gc-icon">🃏</span><div class="gc-title">Blackjack</div><div class="gc-bonus">+2 XP por mano</div><div class="gc-btn">Jugar</div></div>
+      <div class="game-card" onclick="openGame('roulette')"><span class="gc-icon">🎡</span><div class="gc-title">Ruleta</div><div class="gc-bonus">+2 XP por giro</div><div class="gc-btn">Jugar</div></div>
+      <div class="game-card" onclick="openGame('horse')"><span class="gc-icon">🐎</span><div class="gc-title">Derbi</div><div class="gc-bonus">+3 XP por carrera</div><div class="gc-btn">Jugar</div></div>
+      <div class="game-card" onclick="openGame('minas')"><span class="gc-icon">💣</span><div class="gc-title">Minas</div><div class="gc-bonus">+3 XP por partida</div><div class="gc-btn">Jugar</div></div>
+    </div>
+  </div>
+
+  <!-- SLOTS VIEW -->
+  <div class="game-view" id="slotsView">
+    <div class="game-top-bar"><button class="back-btn" onclick="goLobby()">← Lobby</button><div class="game-title-bar">SLOTS VIP</div><div class="xp-gain-disp">+1 XP</div><div class="balance-disp" id="slotBalDisp">$100</div></div>
+    <div class="slots-inner">
+      <div class="paytable">🍒x3: 2x | 🍋x3: 3x | 🔔x3: 5x | 💎x3: 8x | 7️⃣x3: 10x</div>
+      <div class="slot-machine"><div class="reel" id="r1">🍒</div><div class="reel" id="r2">💎</div><div class="reel" id="r3">🔔</div></div>
+      <div style="width:100%;max-width:400px;">
+        <div class="chips-row"><div class="chip c1" onclick="addSlotChip(1)">$1</div><div class="chip c5" onclick="addSlotChip(5)">$5</div><div class="chip c10" onclick="addSlotChip(10)">$10</div><div class="chip c25" onclick="addSlotChip(25)">$25</div><div class="chip c50" onclick="addSlotChip(50)">$50</div></div>
+        <div class="r-bet-display"><div><span style="font-size:12px;color:rgba(255,255,255,0.4);">Apuesta </span><span class="bet-amount" id="slotBetDisp">$0</span></div><button class="bet-clear" onclick="clearSlotBet()">Limpiar</button></div>
+      </div>
+      <button class="spin-btn-slot" id="slotSpinBtn" onclick="spinSlots()">JALAR PALANCA</button>
+      <div class="log-banner" id="slotLog" style="width:100%;max-width:400px;margin:0;">Apuesta y gira.</div>
+    </div>
+  </div>
+
+  <!-- BLACKJACK VIEW -->
+  <div class="game-view" id="bjView">
+    <div class="game-top-bar"><button class="back-btn" onclick="goLobby()">← Lobby</button><div class="game-title-bar">BLACKJACK</div><div class="xp-gain-disp">+2 XP</div><div class="balance-disp" id="bjBalDisp">$100</div></div>
+    <div class="bj-wrap-inner">
+      <div class="table-area">
+        <div class="hand-zone"><div class="zone-label" style="color:#c9a84c;text-align:center;margin-top:20px;">Dealer</div><div class="cards-row" id="dealerCards"></div><div class="score-badge" id="dealerScore">—</div></div>
+        <div style="height:1px;background:rgba(255,255,255,0.1);margin:20px 0;"></div>
+        <div class="hand-zone"><div class="zone-label" style="color:#c9a84c;text-align:center;">Tu Mano</div><div class="cards-row" id="playerCards"></div><div class="score-badge" id="playerScore">—</div></div>
+        <div class="log-banner" id="bjLog" style="max-width:500px;margin:20px auto;">Elige fichas y apuesta.</div>
+      </div>
+      <div style="padding:0 20px;max-width:500px;margin:0 auto;">
+        <div class="chips-row"><div class="chip c1" onclick="addBjChip(1)">$1</div><div class="chip c5" onclick="addBjChip(5)">$5</div><div class="chip c10" onclick="addBjChip(10)">$10</div><div class="chip c25" onclick="addBjChip(25)">$25</div><div class="chip c50" onclick="addBjChip(50)">$50</div></div>
+        <div class="r-bet-display"><div><span style="font-size:12px;color:rgba(255,255,255,0.4);">Apuesta </span><span class="bet-amount" id="bjBetDisp">$0</span></div><button class="bet-clear" onclick="clearBjBet()">Limpiar</button></div>
+      </div>
+      <div class="actions" style="max-width:500px;margin:0 auto;">
+        <button class="act-btn deal-btn" id="dealBtn" onclick="bjDeal()">Repartir</button>
+        <button class="act-btn" id="hitBtn" onclick="bjHit()" disabled>Pedir</button>
+        <button class="act-btn" id="standBtn" onclick="bjStand()" disabled>Plantarse</button>
+        <button class="act-btn primary" id="dblBtn" onclick="bjDouble()" disabled>2× Doblar</button>
+        <button class="act-btn" id="splitBtn" onclick="bjSplit()" disabled style="display:none; background:#8e44ad; border-color:#8e44ad;">Dividir</button>
+        <button class="act-btn" id="insBtn" onclick="bjInsurance()" disabled style="display:none; background:#e67e22; border-color:#e67e22;">Seguro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULETA VIEW -->
+  <div class="game-view" id="rouletteView">
+    <div class="game-top-bar"><button class="back-btn" onclick="goLobby()">← Lobby</button><div class="game-title-bar">RULETA</div><div class="xp-gain-disp">+2 XP</div><div class="balance-disp" id="roulBalDisp">$100</div></div>
+    <div class="roulette-inner">
+      <div class="roulette-wheel-wrap"><canvas id="rouletteCanvas" width="200" height="200"></canvas><div class="roulette-pointer"></div></div>
+      <div id="rHistory" style="display:flex; gap:5px; margin-bottom:15px; height:24px; justify-content:center;"></div>
+      <div style="width:100%;max-width:500px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+          <button class="rb-btn" onclick="selectRBet(this,'red')">🔴 Rojo</button><button class="rb-btn" onclick="selectRBet(this,'black')">⚫ Negro</button><button class="rb-btn" onclick="selectRBet(this,'green')">🟢 0 (35:1)</button>
+          <button class="rb-btn" onclick="selectRBet(this,'even')">Par</button><button class="rb-btn" onclick="selectRBet(this,'odd')">Impar</button><button class="rb-btn" onclick="selectRBet(this,'high')">19-36</button>
+        </div>
+        <div class="chips-row"><div class="chip c1" onclick="addRChip(1)">$1</div><div class="chip c5" onclick="addRChip(5)">$5</div><div class="chip c10" onclick="addRChip(10)">$10</div><div class="chip c25" onclick="addRChip(25)">$25</div><div class="chip c50" onclick="addRChip(50)">$50</div></div>
+        <div class="r-bet-display"><div><span style="font-size:12px;color:rgba(255,255,255,0.4);">Apuesta </span><span class="bet-amount" id="rBetDisp">$0</span></div><button class="bet-clear" onclick="clearRBet()">Limpiar</button></div>
+        <button class="spin-btn" id="rSpinBtn" onclick="spinRoulette()" style="margin-bottom:10px;">GIRAR</button>
+        <div class="log-banner" id="roulLog" style="margin:0;">Elige apuesta y gira.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HORSE VIEW -->
+  <div class="game-view" id="horseView">
+    <div class="game-top-bar"><button class="back-btn" onclick="goLobby()">← Lobby</button><div class="game-title-bar">DERBI VIRTUAL</div><div class="xp-gain-disp">+3 XP</div><div class="balance-disp" id="hrBalDisp">$100</div></div>
+    <div class="horse-inner" style="padding:20px;">
+      <div class="track-wrap">
+        <div class="finish-line"></div>
+        <div class="lane"><span class="lane-num">1</span><div class="horse-runner" id="h-0">🐎</div></div><div class="lane"><span class="lane-num">2</span><div class="horse-runner" id="h-1">🐎</div></div><div class="lane"><span class="lane-num">3</span><div class="horse-runner" id="h-2">🐎</div></div><div class="lane"><span class="lane-num">4</span><div class="horse-runner" id="h-3">🐎</div></div><div class="lane"><span class="lane-num">5</span><div class="horse-runner" id="h-4">🐎</div></div><div class="lane"><span class="lane-num">6</span><div class="horse-runner" id="h-5">🐎</div></div><div class="lane"><span class="lane-num">7</span><div class="horse-runner" id="h-6">🐎</div></div><div class="lane"><span class="lane-num">8</span><div class="horse-runner" id="h-7">🐎</div></div>
+      </div>
+      <div style="width:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:10px;">
+        <div class="hr-grid"><button class="rb-btn hr-sel" onclick="selectHorse(this,0)">C. 1</button><button class="rb-btn hr-sel" onclick="selectHorse(this,1)">C. 2</button><button class="rb-btn hr-sel" onclick="selectHorse(this,2)">C. 3</button><button class="rb-btn hr-sel" onclick="selectHorse(this,3)">C. 4</button><button class="rb-btn hr-sel" onclick="selectHorse(this,4)">C. 5</button><button class="rb-btn hr-sel" onclick="selectHorse(this,5)">C. 6</button><button class="rb-btn hr-sel" onclick="selectHorse(this,6)">C. 7</button><button class="rb-btn hr-sel" onclick="selectHorse(this,7)">C. 8</button></div>
+        <div class="chips-row"><div class="chip c1" onclick="addHrChip(1)">$1</div><div class="chip c5" onclick="addHrChip(5)">$5</div><div class="chip c10" onclick="addHrChip(10)">$10</div><div class="chip c25" onclick="addHrChip(25)">$25</div><div class="chip c50" onclick="addHrChip(50)">$50</div></div>
+        <div class="r-bet-display"><div><span style="font-size:12px;color:rgba(255,255,255,0.4);">Apuesta </span><span class="bet-amount" id="hrBetDisp">$0</span></div><button class="bet-clear" onclick="clearHrBet()">Limpiar</button></div>
+        <button class="spin-btn" id="hrStartBtn" onclick="startRace()">ARRANCAR (Paga 3 a 1)</button>
+        <div class="log-banner" id="hrLog" style="margin:0;">Selecciona caballo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINAS VIEW -->
+  <div class="game-view" id="minasView">
+    <div class="game-top-bar">
+      <button class="back-btn" onclick="goLobby()">← Lobby</button>
+      <div class="game-title-bar">CAMPO MINADO</div>
+      <div class="xp-gain-disp">+3 XP</div>
+      <div class="balance-disp" id="minasBalDisp">$100</div>
+    </div>
+    <div class="minas-inner">
+
+      <!-- Stats superiores -->
+      <div class="minas-top-stats">
+        <div class="minas-mult-card">
+          <div class="label">Multiplicador</div>
+          <div class="value" id="minasMultDisp">1.00×</div>
+        </div>
+        <div class="minas-mult-card">
+          <div class="label">Premio actual</div>
+          <div class="value profit" id="minasProfitDisp">$0</div>
+        </div>
+        <div class="minas-mult-card">
+          <div class="label">Gemas / Total</div>
+          <div class="value" style="font-size:20px;" id="minasGemsCount">0 / 25</div>
+        </div>
+      </div>
+
+      <!-- Controles -->
+      <div class="minas-controls">
+        <div class="mine-count-row">
+          <label>💣 Cantidad de Minas</label>
+          <select id="mineCountSel">
+            <option value="1">1 mina — riesgo bajo</option>
+            <option value="3" selected>3 minas — clásico</option>
+            <option value="5">5 minas — intenso</option>
+            <option value="10">10 minas — extremo</option>
+            <option value="15">15 minas — suicida</option>
+            <option value="20">20 minas — locura</option>
+          </select>
+        </div>
+        <div class="minas-bet-row">
+          <div>
+            <span style="font-size:12px;color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;">Apuesta</span>
+            <div class="bet-amount" id="minasBetDisp" style="margin-top:2px;">$0</div>
+          </div>
+          <button class="bet-clear" onclick="clearMinasBet()">Limpiar</button>
+        </div>
+        <div class="chips-row" style="margin-bottom:0;">
+          <div class="chip c1" onclick="addMinasChip(1)">$1</div>
+          <div class="chip c5" onclick="addMinasChip(5)">$5</div>
+          <div class="chip c10" onclick="addMinasChip(10)">$10</div>
+          <div class="chip c25" onclick="addMinasChip(25)">$25</div>
+          <div class="chip c50" onclick="addMinasChip(50)">$50</div>
+        </div>
+      </div>
+
+      <!-- Indicador de gemas -->
+      <div class="minas-gems-indicator" id="minasGemDots"></div>
+
+      <!-- Tablero 5×5 -->
+      <div class="minas-board-wrap">
+        <div class="minas-grid" id="minasGrid"></div>
+      </div>
+
+      <!-- Log -->
+      <div class="log-banner" id="minasLog" style="width:100%;max-width:500px;margin:0;">
+        Elige apuesta y minas, luego pulsa Iniciar.
+      </div>
+
+      <!-- Botones -->
+      <div class="minas-action-row">
+        <button class="minas-btn start-btn" id="minasStartBtn" onclick="minasStart()">💣 INICIAR PARTIDA</button>
+        <button class="minas-btn cashout-btn" id="minasCashBtn" disabled onclick="minasCashout()">💰 COBRAR</button>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /casino-root -->
+<script src="main.js"></script>
+</body>
+</html>
